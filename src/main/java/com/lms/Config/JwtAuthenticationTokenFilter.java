@@ -42,11 +42,6 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
                 }
 
                 if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                    // Create authority based on role
-                    // Spring Security expects roles to start with "ROLE_" usually, but hasRole handles it if we pass it correctly or use hasAuthority
-                    // hasRole('ADMIN') checks for authority 'ROLE_ADMIN'.
-                    // If our DB stores "ADMIN", we should prepend "ROLE_".
-                    
                     String roleName = role;
                     if (!roleName.startsWith("ROLE_")) {
                         roleName = "ROLE_" + roleName;
@@ -56,13 +51,10 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
                     UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                             userId, null, Collections.singletonList(authority));
                     
-                    // We can set details if needed
-                    // authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
-                    
+
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
             } catch (Exception e) {
-                // Token invalid or expired, ignore, let SecurityConfig handle 403/401
                 logger.error("Token parsing failed: " + e.getMessage());
             }
         }

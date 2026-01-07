@@ -27,7 +27,6 @@ public class Book implements Serializable {
 
     private Long categoryId;
 
-    // Non-persistent field for category name if needed in joins, or handle in DTO
     private String categoryName;
 
     private String publisher;

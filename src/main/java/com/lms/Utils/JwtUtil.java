@@ -25,15 +25,12 @@ public class JwtUtil {
 
         return JWT.create()
                 .withClaim("claims", claims)
-                // 设置过期时间
-                .withExpiresAt(exp)
-                // 指定签名的时候使用的签名算法，也就是header那部分
-                .sign(Algorithm.HMAC256(secretKey));
+                .withExpiresAt(exp)// 设置过期时间
+                .sign(Algorithm.HMAC256(secretKey)); // 使用的签名算法，header部分
     }
 
     /**
      * Token解密
-     *
      * @param secretKey jwt秘钥 此秘钥一定要保留好在服务端, 不能暴露出去, 否则sign就可以被伪造, 如果对接多个客户端建议改造成多个
      * @param token     加密后的token
      * @return

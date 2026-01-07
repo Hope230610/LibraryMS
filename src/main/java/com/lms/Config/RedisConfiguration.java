@@ -20,7 +20,6 @@ public class RedisConfiguration {
         // 设置REDIS KEY的序列化方式
         redisTemplate.setKeySerializer(new StringRedisSerializer());
         redisTemplate.setValueSerializer(RedisSerializer.json());
-
         // 设置Hash的key  StringRedisSerializer的序列化方式
         redisTemplate.setHashKeySerializer(new StringRedisSerializer());
         // 设置Hash的value  redis内置的json序列化方式
