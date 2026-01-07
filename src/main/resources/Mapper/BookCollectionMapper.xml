@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lms.Mapper.BookCollectionMapper">
+
+    <resultMap id="BaseResultMap" type="com.lms.Model.Entity.BookCollection">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="book_id" property="bookId"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.lms.Model.Entity.BookCollection" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO book_collection (user_id, book_id, create_time)
+        VALUES (#{userId}, #{bookId}, #{createTime})
+    </insert>
+
+    <delete id="deleteByUserIdAndBookId">
+        DELETE FROM book_collection WHERE user_id = #{userId} AND book_id = #{bookId}
+    </delete>
+
+    <select id="countByUserIdAndBookId" resultType="int">
+        SELECT COUNT(*) FROM book_collection WHERE user_id = #{userId} AND book_id = #{bookId}
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT * FROM book_collection WHERE user_id = #{userId} ORDER BY create_time DESC
+    </select>
+
+</mapper>

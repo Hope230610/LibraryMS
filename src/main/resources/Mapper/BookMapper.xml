@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lms.Mapper.BookMapper">
+
+    <resultMap id="BaseResultMap" type="com.lms.Model.Entity.Book">
+        <id column="id" property="id"/>
+        <result column="title" property="title"/>
+        <result column="author" property="author"/>
+        <result column="isbn" property="isbn"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="category_name" property="categoryName"/>
+        <result column="publisher" property="publisher"/>
+        <result column="publication_date" property="publicationDate"/>
+        <result column="stock" property="stock"/>
+        <result column="description" property="description"/>
+        <result column="cover" property="cover"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <select id="selectBooks" resultMap="BaseResultMap">
+        SELECT b.*, c.name as category_name
+        FROM book b
+        LEFT JOIN category c ON b.category_id = c.id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (b.title LIKE concat('%', #{keyword}, '%') OR b.author LIKE concat('%', #{keyword}, '%') OR b.isbn LIKE concat('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY b.create_time DESC
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT b.*, c.name as category_name
+        FROM book b
+        LEFT JOIN category c ON b.category_id = c.id
+        WHERE b.id = #{id}
+    </select>
+
+    <insert id="insertBook" parameterType="com.lms.Model.Entity.Book" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO book (title, author, isbn, category_id, publisher, publication_date, stock, description, cover, create_time, update_time)
+        VALUES (#{title}, #{author}, #{isbn}, #{categoryId}, #{publisher}, #{publicationDate}, #{stock}, #{description}, #{cover}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="updateBook" parameterType="com.lms.Model.Entity.Book">
+        UPDATE book
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="author != null">author = #{author},</if>
+            <if test="isbn != null">isbn = #{isbn},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="publisher != null">publisher = #{publisher},</if>
+            <if test="publicationDate != null">publication_date = #{publicationDate},</if>
+            <if test="stock != null">stock = #{stock},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="cover != null">cover = #{cover},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM book WHERE id = #{id}
+    </delete>
+
+    <select id="selectCollectedBooks" resultMap="BaseResultMap">
+        SELECT b.*, c.name as category_name
+        FROM book b
+        JOIN book_collection bc ON b.id = bc.book_id
+        LEFT JOIN category c ON b.category_id = c.id
+        WHERE bc.user_id = #{userId}
+        ORDER BY bc.create_time DESC
+    </select>
+
+</mapper>
