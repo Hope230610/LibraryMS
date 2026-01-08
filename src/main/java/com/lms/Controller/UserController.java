@@ -22,7 +22,7 @@ public class UserController {
     UserService userService;
 
     // 个人信息更新
-    @PostMapping("/update")
+    @PostMapping("/updateInform")
     public void updateUser(@RequestBody Users user) {
         userService.updateUser(user);
     }

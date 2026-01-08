@@ -74,4 +74,12 @@
         ORDER BY bc.create_time DESC
     </select>
 
+    <select id="selectLowStockBooks" resultMap="BaseResultMap">
+        SELECT b.*, c.name as category_name
+        FROM book b
+        LEFT JOIN category c ON b.category_id = c.id
+        WHERE b.stock &lt; #{threshold}
+        ORDER BY b.stock ASC
+    </select>
+
 </mapper>

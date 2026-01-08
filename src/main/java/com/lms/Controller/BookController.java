@@ -29,7 +29,7 @@ public class BookController {
 
     // 普通用户/管理员都能查询图书
     @Operation(summary = "查询图书", description = "根据关键词查询图书")
-    @GetMapping
+    @GetMapping("/queryBook")
     @PreAuthorize("hasAnyRole('" + PermissionConstants.USER + "', '" + PermissionConstants.ADMIN + "')")
     public Result<?> listBooks(@RequestParam(required = false) String keyword) {
         return Result.success(bookService.queryBooks(keyword));
@@ -38,7 +38,7 @@ public class BookController {
 
     // 查看图书详情（普通用户/管理员都能访问）
     @Operation(summary = "查询图书详情", description = "根据图书ID查询图书详情")
-    @GetMapping("/detail/{id}")
+    @GetMapping("/detailBook/{id}")
     @PreAuthorize("hasAnyRole('" + PermissionConstants.USER + "', '" + PermissionConstants.ADMIN + "')")
     public Result<?> getBookDetail(@PathVariable Long id) {
         return Result.success(bookService.getBookById(id));
@@ -95,7 +95,7 @@ public class BookController {
 
     // 收藏图书
     @Operation(summary = "收藏图书", description = "收藏一本图书")
-    @PostMapping("/collect/{bookId}")
+    @PostMapping("/collectBooks/{bookId}")
     @PreAuthorize("hasAnyRole('" + PermissionConstants.USER + "', '" + PermissionConstants.ADMIN + "')")
     public Result<?> collectBook(@PathVariable Long bookId) {
         bookService.collectBook(bookId);

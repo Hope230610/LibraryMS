@@ -7,13 +7,13 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface AccountMapper {
 
-    // 根据用户名查询用户
+    // 根据用户名查找用户
     Users findByUsername(@Param("username") String username);
 
     // 检查用户名是否存在
     boolean existsByUsername(@Param("username") String username);
 
-    // 根据ID查询用户
+    // 根据ID查找用户
     Users selectById(@Param("id") Long id);
 
     // 插入新用户

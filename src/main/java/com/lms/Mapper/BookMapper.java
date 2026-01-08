@@ -20,4 +20,6 @@ public interface BookMapper {
     void deleteById(Long id);
 
     List<Book> selectCollectedBooks(Long userId);
+
+    List<Book> selectLowStockBooks(@Param("threshold") int threshold);
 }

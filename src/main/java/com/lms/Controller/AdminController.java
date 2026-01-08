@@ -1,7 +1,12 @@
 package com.lms.Controller;
 
+import com.lms.Exception.BusinessException;
+import com.lms.Mapper.AccountMapper;
+import com.lms.Model.Entity.Users;
+import com.lms.Service.BorrowService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -28,6 +33,12 @@ public class AdminController {
     @Resource
     AdminService adminService;
 
+    @Resource
+    BorrowService borrowService;
+
+    @Resource
+    private AccountMapper accountMapper;
+
     // public Result addAdmin(@RequestBody @Validated AccountDTO request) {
     // log.info("create:{}", request);
     // adminService.addAdmin(request);
@@ -53,10 +64,25 @@ public class AdminController {
 
     // 删除用户
     // 先查看是否有借书，再查看是否有罚款
-    @DeleteMapping
+    @DeleteMapping("/deleteUser")
     @Operation(summary = "删除用户")
     public Result DeleteUser(@RequestBody UserDTO userDTO){
 
+        if(!accountMapper.existsByUsername(userDTO.getUsername())){
+            return Result.error("用户不存在");
+        }
+
+        Users user = accountMapper.findByUsername(userDTO.getUsername());
+
+        // 检查用户是否有未还书籍
+        if (!borrowService.listUserRecords(user.getUserId()).isEmpty()) {
+            return Result.error("用户有未还书籍，不能删除");
+        }
+
+        // 检查用户是否有未还罚款
+        if (borrowService.hasUnpaidFines(userDTO.getUsername())) {
+            return Result.error("用户有未还罚款，不能删除");
+        }
 
 
 

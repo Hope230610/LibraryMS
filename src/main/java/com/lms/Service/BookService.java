@@ -5,23 +5,41 @@ import com.lms.Model.Entity.Book;
 
 import java.util.List;
 
+
+//  图书服务接口
+//  提供图书查询、管理和收藏等功能
 public interface BookService {
 
+    // ==================== 图书查询 ====================
+
+    //  根据关键词查询图书列表   keyword 查询关键词（可匹配书名、作者、ISBN等）  return 图书列表
     List<Book> queryBooks(String keyword);
 
+    //  根据ID查询图书详情  id 图书ID  return 图书信息
     Book getBookById(Long id);
 
+    // ==================== 图书管理 ====================
+
+    //  添加新图书  bookDTO 图书信息DTO
     void addBook(BookDTO bookDTO);
 
+    //  更新图书信息  id 图书ID  bookDTO 更新后的图书信息DTO
     void updateBook(Long id, BookDTO bookDTO);
 
+    //  删除图书  id 图书ID
     void deleteBook(Long id);
 
+    //  批量导入图书  books 图书信息DTO列表
+    void batchImportBooks(List<BookDTO> books);
+
+    // ==================== 图书收藏 ====================
+
+    //  收藏图书  bookId 图书ID
     void collectBook(Long bookId);
 
+    //  取消收藏图书  bookId 图书ID
     void cancelCollectBook(Long bookId);
 
+    //  获取当前用户的收藏图书列表  return 收藏图书列表
     List<Book> getMyCollection();
-
-    void batchImportBooks(List<BookDTO> books);
 }

@@ -1,8 +1,7 @@
 package com.lms.Exception;
 
-/**
- * 业务异常
- */
+
+// 业务异常
 public class BaseException extends RuntimeException {
 
     public BaseException() {
