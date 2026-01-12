@@ -18,6 +18,9 @@ public interface BookService {
     //  根据ID查询图书详情  id 图书ID  return 图书信息
     Book getBookById(Long id);
 
+    //  获取所有图书  return 所有图书列表
+    List<Book> getAllBooks();
+
     // ==================== 图书管理 ====================
 
     //  添加新图书  bookDTO 图书信息DTO

@@ -137,7 +137,7 @@ public class AccountServiceImpl implements AccountService {
             throw new BusinessException("未登录或 token 缺失");
         }
 
-        // 解析 token，获取 userId
+        // 从 token 中获取 userId
         Long userId;
         try {
             Map<String, Object> claims = JwtUtil.parseToken(jwtProperties.getUserSecretKey(), token);

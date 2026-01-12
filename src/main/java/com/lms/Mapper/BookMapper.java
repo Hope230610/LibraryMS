@@ -11,7 +11,9 @@ public interface BookMapper {
 
     List<Book> selectBooks(@Param("keyword") String keyword);
 
-    Book selectById(Long id);
+    List<Book> selectAllBooks();
+
+    Book selectBookById(Long id);
 
     void insertBook(Book book);
 
@@ -19,7 +21,7 @@ public interface BookMapper {
 
     void deleteById(Long id);
 
-    List<Book> selectCollectedBooks(Long userId);
+    List<Book> getCollectedBooks(Long userId);
 
     List<Book> selectLowStockBooks(@Param("threshold") int threshold);
 }

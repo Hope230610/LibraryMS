@@ -63,29 +63,10 @@ public class AdminController {
     }
 
     // 删除用户
-    // 先查看是否有借书，再查看是否有罚款
-    @DeleteMapping("/deleteUser")
+    @DeleteMapping("/deleteUser/{username}")
     @Operation(summary = "删除用户")
-    public Result DeleteUser(@RequestBody UserDTO userDTO){
-
-        if(!accountMapper.existsByUsername(userDTO.getUsername())){
-            return Result.error("用户不存在");
-        }
-
-        Users user = accountMapper.findByUsername(userDTO.getUsername());
-
-        // 检查用户是否有未还书籍
-        if (!borrowService.listUserRecords(user.getUserId()).isEmpty()) {
-            return Result.error("用户有未还书籍，不能删除");
-        }
-
-        // 检查用户是否有未还罚款
-        if (borrowService.hasUnpaidFines(userDTO.getUsername())) {
-            return Result.error("用户有未还罚款，不能删除");
-        }
-
-
-
+    public Result DeleteUser(@PathVariable String username){
+        adminService.deleteUser(username);
         return Result.success();
     }
 

@@ -8,7 +8,7 @@ import java.time.LocalDate;
 @Data
 public class BookDTO {
 
-    private Long id;
+    private Long bookId;
 
     private String title;
 

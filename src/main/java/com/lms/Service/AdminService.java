@@ -12,5 +12,7 @@ public interface AdminService {
     // 批量添加用户  userList 用户信息DTO列表
     void batchAddUser(String userList);
 
+    void deleteUser(String username);
+
 
 }

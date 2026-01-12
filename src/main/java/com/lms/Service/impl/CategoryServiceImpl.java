@@ -19,7 +19,7 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     public List<Category> getAllCategories() {
-        return categoryMapper.selectAll();
+        return categoryMapper.selectCategoryAll();
     }
 
     @Override
@@ -40,6 +40,6 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteCategory(Long id) {
-        categoryMapper.deleteById(id);
+        categoryMapper.deleteCategoryById(id);
     }
 }

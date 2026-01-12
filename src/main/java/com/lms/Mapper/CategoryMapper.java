@@ -8,13 +8,13 @@ import java.util.List;
 @Mapper
 public interface CategoryMapper {
 
-    List<Category> selectAll();
+    List<Category> selectCategoryAll();
 
-    Category selectById(Long id);
+    Category selectCategoryById(Long id);
 
     void insertCategory(Category category);
 
     void updateCategory(Category category);
 
-    void deleteById(Long id);
+     void deleteCategoryById(Long id);
 }

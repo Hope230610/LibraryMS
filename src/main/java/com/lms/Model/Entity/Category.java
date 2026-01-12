@@ -16,9 +16,9 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class Category implements Serializable {
 
-    private Long id;
+    private Long categoryId;
 
-    private String name;
+    private String categoryName;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;

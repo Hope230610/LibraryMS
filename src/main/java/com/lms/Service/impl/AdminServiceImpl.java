@@ -1,7 +1,12 @@
 package com.lms.Service.impl;
 
+import com.lms.Exception.BusinessException;
 import com.lms.Mapper.AccountMapper;
+import com.lms.Mapper.BookReservationMapper;
+import com.lms.Mapper.BorrowRecordMapper;
+import com.lms.Mapper.FineMapper;
 import com.lms.Model.Dto.UserDTO;
+import com.lms.Model.Entity.BorrowRecord;
 import com.lms.Model.Entity.Users;
 import com.lms.Service.AdminService;
 
@@ -9,8 +14,10 @@ import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @Slf4j
@@ -33,6 +40,15 @@ public class AdminServiceImpl implements AdminService {
         user.setUpdateTime(LocalDateTime.now());
         accountMapper.updateUser(user);
     }
+
+    @Resource
+    private BorrowRecordMapper borrowRecordMapper;
+
+    @Resource
+    private FineMapper fineMapper;
+
+    @Resource
+    private BookReservationMapper bookReservationMapper;
 
     // 批量添加用户
     @Override
@@ -68,11 +84,38 @@ public class AdminServiceImpl implements AdminService {
             user.setRole("USER");
             user.setEmail("");
             user.setPhone("");
-            user.setStatus(0); 
+            user.setStatus(0);
             user.setCreateTime(LocalDateTime.now());
             user.setUpdateTime(LocalDateTime.now());
 
             accountMapper.insertUser(user);
         }
+    }
+
+    @Override
+    @Transactional
+    public void deleteUser(String username) {
+        Users user = accountMapper.findByUsername(username);
+        if (user == null) {
+            throw new BusinessException("User not found");
+        }
+        //String userId = String.valueOf(user.getUserId());
+
+        List<BorrowRecord> borrowRecords = borrowRecordMapper.selectBorrowRecordsByUserId(user.getUserId());
+        for (BorrowRecord record : borrowRecords) {
+            if (record.getStatus() == 0) {
+                throw new BusinessException("User has unreturned books.");
+            }
+        }
+
+        if (!fineMapper.getUnpaidByUserId(user.getUserId()).isEmpty()) {
+            throw new BusinessException("User has unpaid fines.");
+        }
+
+        borrowRecordMapper.deleteBorrowRecordsByUserId(user.getUserId());
+        fineMapper.deleteFineByUserId(user.getUserId());
+        bookReservationMapper.deleteByUserId(user.getUserId());
+
+        accountMapper.deleteUserById(user.getUserId());
     }
 }

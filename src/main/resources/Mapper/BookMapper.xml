@@ -20,6 +20,7 @@
         <result column="update_time" property="updateTime"/>
     </resultMap>
 
+    <!--    模糊搜索    -->
     <select id="selectBooks" resultMap="BaseResultMap">
         SELECT b.*, c.name as category_name
         FROM book b
@@ -32,18 +33,28 @@
         ORDER BY b.create_time DESC
     </select>
 
+    <!--    根据ID查询图书详细信息以及分类    -->
     <select id="selectById" resultMap="BaseResultMap">
         SELECT b.*, c.name as category_name
         FROM book b
         LEFT JOIN category c ON b.category_id = c.id
         WHERE b.id = #{id}
     </select>
+        <!--    查询所有图书    -->
+    <select id="selectAllBooks" resultMap="BaseResultMap">
+        SELECT b.*, c.name as category_name
+        FROM book b
+        LEFT JOIN category c ON b.category_id = c.id
+        ORDER BY b.create_time DESC
+    </select>
 
+    <!--    新增图书    -->
     <insert id="insertBook" parameterType="com.lms.Model.Entity.Book" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO book (title, author, isbn, category_id, publisher, publication_date, stock, description, cover, create_time, update_time)
         VALUES (#{title}, #{author}, #{isbn}, #{categoryId}, #{publisher}, #{publicationDate}, #{stock}, #{description}, #{cover}, #{createTime}, #{updateTime})
     </insert>
 
+        <!--    更新图书    -->
     <update id="updateBook" parameterType="com.lms.Model.Entity.Book">
         UPDATE book
         <set>
@@ -61,11 +72,13 @@
         WHERE id = #{id}
     </update>
 
+        <!--    删除图书    -->
     <delete id="deleteById">
         DELETE FROM book WHERE id = #{id}
     </delete>
 
-    <select id="selectCollectedBooks" resultMap="BaseResultMap">
+        <!--    查询用户收藏的图书    -->
+    <select id="getCollectedBooks" resultMap="BaseResultMap">
         SELECT b.*, c.name as category_name
         FROM book b
         JOIN book_collection bc ON b.id = bc.book_id
@@ -74,6 +87,7 @@
         ORDER BY bc.create_time DESC
     </select>
 
+        <!--    查询库存低于阈值的图书    -->
     <select id="selectLowStockBooks" resultMap="BaseResultMap">
         SELECT b.*, c.name as category_name
         FROM book b

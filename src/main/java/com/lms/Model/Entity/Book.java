@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 public class Book implements Serializable {
 
-    private Long id;
+    private Long bookId;
 
     private String title;
 
@@ -37,6 +37,8 @@ public class Book implements Serializable {
     private Integer stock;
 
     private String description;
+
+    private int quantity;
 
     private String cover;
 

@@ -33,12 +33,18 @@ public class BookServiceImpl implements BookService {
 
     @Override
     public Book getBookById(Long id) {
-        Book book = bookMapper.selectById(id);
+        Book book = bookMapper.selectBookById(id);
         if (book == null) {
             throw new BusinessException("图书不存在");
         }
         return book;
     }
+
+    @Override
+    public List<Book> getAllBooks() {
+        return bookMapper.selectAllBooks();
+    }
+
 
 
     @Override
@@ -54,12 +60,12 @@ public class BookServiceImpl implements BookService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateBook(Long id, BookDTO bookDTO) {
-        Book book = bookMapper.selectById(id);
+        Book book = bookMapper.selectBookById(id);
         if (book == null) {
             throw new BusinessException("图书不存在");
         }
         BeanUtils.copyProperties(bookDTO, book);
-        book.setId(id);
+        book.setBookId(id);
         book.setUpdateTime(LocalDateTime.now());
         bookMapper.updateBook(book);
     }
@@ -74,7 +80,7 @@ public class BookServiceImpl implements BookService {
     @Transactional(rollbackFor = Exception.class)
     public void collectBook(Long bookId) {
         Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        Book book = bookMapper.selectById(bookId);
+        Book book = bookMapper.selectBookById(bookId);
         if (book == null) {
             throw new BusinessException("图书不存在");
         }
@@ -100,7 +106,7 @@ public class BookServiceImpl implements BookService {
     @Override
     public List<Book> getMyCollection() {
         Long userId = (Long) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        return bookMapper.selectCollectedBooks(userId);
+        return bookMapper.getCollectedBooks(userId);
     }
 
     @Override

@@ -14,14 +14,15 @@ public interface AccountMapper {
     boolean existsByUsername(@Param("username") String username);
 
     // 根据ID查找用户
-    Users selectById(@Param("id") Long id);
+    Users getUserById(@Param("id") Long id);
 
     // 插入新用户
     void insertUser(Users user);
 
     // 根据ID更新用户信息
-    int updateUser(Users user);
+    void updateUser(Users user);
 
     // 根据ID删除用户
-    int deleteById(@Param("id") Long id);
+    void deleteUserById(Long userId);
+
 }
