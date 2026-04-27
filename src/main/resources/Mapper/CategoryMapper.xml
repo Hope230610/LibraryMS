@@ -5,36 +5,42 @@
 <mapper namespace="com.lms.Mapper.CategoryMapper">
 
     <resultMap id="BaseResultMap" type="com.lms.Model.Entity.Category">
-        <id column="id" property="id"/>
-        <result column="name" property="name"/>
+        <id column="category_id" property="categoryId"/>
+        <result column="category_name" property="categoryName"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="level" property="level"/>
+        <result column="path" property="path"/>
         <result column="create_time" property="createTime"/>
         <result column="update_time" property="updateTime"/>
     </resultMap>
 
-    <select id="selectAll" resultMap="BaseResultMap">
-        SELECT * FROM category ORDER BY id ASC
+    <select id="selectCategoryAll" resultMap="BaseResultMap">
+        SELECT * FROM category ORDER BY category_id ASC
     </select>
 
-    <select id="selectById" resultMap="BaseResultMap">
-        SELECT * FROM category WHERE id = #{id}
+    <select id="selectCategoryById" resultMap="BaseResultMap">
+        SELECT * FROM category WHERE category_id = #{id}
     </select>
 
-    <insert id="insertCategory" parameterType="com.lms.Model.Entity.Category" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO category (name, create_time, update_time)
-        VALUES (#{name}, #{createTime}, #{updateTime})
+    <insert id="insertCategory" parameterType="com.lms.Model.Entity.Category" useGeneratedKeys="true" keyProperty="categoryId" keyColumn="category_id">
+        INSERT INTO category (category_name, parent_id, level, path, create_time, update_time)
+        VALUES (#{categoryName}, #{parentId}, #{level}, #{path}, #{createTime}, #{updateTime})
     </insert>
 
     <update id="updateCategory" parameterType="com.lms.Model.Entity.Category">
         UPDATE category
         <set>
-            <if test="name != null">name = #{name},</if>
+            <if test="categoryName != null">category_name = #{categoryName},</if>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="level != null">level = #{level},</if>
+            <if test="path != null">path = #{path},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
         </set>
-        WHERE id = #{id}
+        WHERE category_id = #{categoryId}
     </update>
 
-    <delete id="deleteById">
-        DELETE FROM category WHERE id = #{id}
+    <delete id="deleteCategoryById">
+        DELETE FROM category WHERE category_id = #{id}
     </delete>
 
 </mapper>

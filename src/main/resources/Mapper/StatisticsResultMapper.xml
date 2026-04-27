@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lms.Mapper.StatisticsResultMapper">
+
+    <resultMap id="BaseResultMap" type="com.lms.Model.Entity.StatisticsResult">
+        <id column="id" property="id"/>
+        <result column="stat_type" property="statType"/>
+        <result column="stat_date" property="statDate"/>
+        <result column="stat_data" property="statData"/>
+        <result column="summary" property="summary"/>
+        <result column="status" property="status"/>
+        <result column="error_msg" property="errorMsg"/>
+        <result column="created_time" property="createdTime"/>
+        <result column="updated_time" property="updatedTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.lms.Model.Entity.StatisticsResult" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO statistics_result (stat_type, stat_date, stat_data, summary, status, error_msg, created_time, updated_time)
+        VALUES (#{statType}, #{statDate}, #{statData}, #{summary}, #{status}, #{errorMsg}, NOW(), NOW())
+    </insert>
+
+    <update id="updateById" parameterType="com.lms.Model.Entity.StatisticsResult">
+        UPDATE statistics_result
+        SET stat_type = #{statType},
+            stat_date = #{statDate},
+            stat_data = #{statData},
+            summary = #{summary},
+            status = #{status},
+            error_msg = #{errorMsg},
+            updated_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM statistics_result WHERE id = #{id}
+    </select>
+
+    <select id="selectByTypeAndDateRange" resultMap="BaseResultMap">
+        SELECT * FROM statistics_result
+        <where>
+            <if test="statType != null and statType != ''">
+                AND stat_type = #{statType}
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="startDate != null">
+                AND stat_date >= #{startDate}
+            </if>
+            <if test="endDate != null">
+                AND stat_date &lt;= #{endDate}
+            </if>
+        </where>
+        ORDER BY stat_type, stat_date DESC
+    </select>
+
+    <select id="selectLatestByType" resultMap="BaseResultMap">
+        SELECT * FROM statistics_result
+        WHERE stat_type = #{statType}
+        ORDER BY stat_date DESC
+        LIMIT 1
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT * FROM statistics_result
+        ORDER BY created_time DESC
+    </select>
+
+    <delete id="deleteById">
+        DELETE FROM statistics_result WHERE id = #{id}
+    </delete>
+
+</mapper>

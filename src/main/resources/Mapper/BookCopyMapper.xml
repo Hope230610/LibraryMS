@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lms.Mapper.BookCopyMapper">
+    <resultMap id="BaseResultMap" type="com.lms.Model.Entity.BookCopy">
+        <id column="copy_id" property="copyId" jdbcType="BIGINT"/>
+        <result column="book_id" property="bookId" jdbcType="BIGINT"/>
+        <result column="location" property="location" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+    </resultMap>
+
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO book_copy (book_id, location, status, create_time, update_time)
+        VALUES
+        <foreach collection="copies" item="item" separator=",">
+            (#{item.bookId}, #{item.location}, #{item.status}, #{item.createTime}, #{item.updateTime})
+        </foreach>
+    </insert>
+
+    <select id="selectByBookId" resultMap="BaseResultMap">
+        SELECT * FROM book_copy WHERE book_id = #{bookId}
+    </select>
+
+    <select id="countByBookId" resultType="int">
+        SELECT COUNT(1) FROM book_copy WHERE book_id = #{bookId}
+    </select>
+
+    <select id="countByBookIdAndStatus" resultType="int">
+        SELECT COUNT(1) FROM book_copy WHERE book_id = #{bookId} AND status = #{status}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE book_copy SET status = #{status}, update_time = NOW() WHERE copy_id = #{copyId}
+    </update>
+</mapper>

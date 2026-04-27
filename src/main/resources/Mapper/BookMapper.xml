@@ -5,7 +5,7 @@
 <mapper namespace="com.lms.Mapper.BookMapper">
 
     <resultMap id="BaseResultMap" type="com.lms.Model.Entity.Book">
-        <id column="id" property="id"/>
+        <id column="book_id" property="bookId"/>
         <result column="title" property="title"/>
         <result column="author" property="author"/>
         <result column="isbn" property="isbn"/>
@@ -18,43 +18,97 @@
         <result column="cover" property="cover"/>
         <result column="create_time" property="createTime"/>
         <result column="update_time" property="updateTime"/>
+        <result column="deleted" property="deleted"/>
     </resultMap>
+
+<!--    <select id="selectByCondition" resultMap="BaseResultMap">-->
+<!--        SELECT b.*, c.category_name as category_name-->
+<!--        FROM book b-->
+<!--        LEFT JOIN category c ON b.category_id = c.id-->
+<!--        <where>-->
+<!--            <if test="title != null and title != ''">-->
+<!--                AND b.title LIKE concat('%', #{title}, '%')-->
+<!--            </if>-->
+<!--            <if test="author != null and author != ''">-->
+<!--                AND b.author LIKE concat('%', #{author}, '%')-->
+<!--            </if>-->
+<!--            <if test="category != null and category != ''">-->
+<!--                AND c.category_name LIKE concat('%', #{category}, '%')-->
+<!--            </if>-->
+<!--            <if test="isbn != null and isbn != ''">-->
+<!--                AND b.isbn = #{isbn}-->
+<!--            </if>-->
+<!--        </where>-->
+<!--        ORDER BY b.create_time DESC-->
+<!--    </select>-->
+
+    <select id="selectByCondition" resultMap="BaseResultMap">
+        SELECT book.book_id, book.title, book.author, book.isbn, book.category_id, book.publisher, book.publication_date, book.stock, book.description, book.cover, book.create_time, book.update_time, book.deleted, category.category_name
+        FROM book
+        LEFT JOIN category ON book.category_id = category.category_id
+        WHERE
+            (book.deleted = 0 OR book.deleted IS NULL)
+            <if test="title != null and title != ''">
+                AND book.title LIKE concat('%', #{title}, '%')
+            </if>
+            <if test="author != null and author != ''">
+                AND book.author LIKE concat('%', #{author}, '%')
+            </if>
+            <if test="category != null and category != ''">
+                AND category.category_name LIKE concat('%', #{category}, '%')
+            </if>
+            <if test="isbn != null and isbn != ''">
+                AND book.isbn = #{isbn}
+            </if>
+        ORDER BY book.create_time DESC
+    </select>
 
     <!--    模糊搜索    -->
     <select id="selectBooks" resultMap="BaseResultMap">
-        SELECT b.*, c.name as category_name
-        FROM book b
-        LEFT JOIN category c ON b.category_id = c.id
-        <where>
+        SELECT book.book_id, book.title, book.author, book.isbn, book.category_id, book.publisher, book.publication_date, book.stock, book.description, book.cover, book.create_time, book.update_time, book.deleted, category.category_name
+        FROM book
+        LEFT JOIN category ON book.category_id = category.category_id
+        WHERE
+            (book.deleted = 0 OR book.deleted IS NULL)
             <if test="keyword != null and keyword != ''">
-                AND (b.title LIKE concat('%', #{keyword}, '%') OR b.author LIKE concat('%', #{keyword}, '%') OR b.isbn LIKE concat('%', #{keyword}, '%'))
+                AND (book.title LIKE concat('%', #{keyword}, '%') OR book.author LIKE concat('%', #{keyword}, '%') OR book.isbn LIKE concat('%', #{keyword}, '%'))
             </if>
-        </where>
-        ORDER BY b.create_time DESC
+        ORDER BY book.create_time DESC
     </select>
 
     <!--    根据ID查询图书详细信息以及分类    -->
-    <select id="selectById" resultMap="BaseResultMap">
-        SELECT b.*, c.name as category_name
-        FROM book b
-        LEFT JOIN category c ON b.category_id = c.id
-        WHERE b.id = #{id}
+    <select id="selectBookById" resultMap="BaseResultMap">
+        SELECT book.book_id, book.title, book.author, book.isbn, book.category_id, book.publisher, book.publication_date, book.stock, book.description, book.cover, book.create_time, book.update_time, book.deleted, category.category_name
+        FROM book
+        LEFT JOIN category ON book.category_id = category.category_id
+        WHERE book.book_id = #{id}
+        AND (book.deleted = 0 OR book.deleted IS NULL)
     </select>
-        <!--    查询所有图书    -->
+
+    <select id="selectBookByIsbn" resultMap="BaseResultMap">
+        SELECT book.book_id, book.title, book.author, book.isbn, book.category_id, book.publisher, book.publication_date, book.stock, book.description, book.cover, book.create_time, book.update_time, book.deleted, category.category_name
+        FROM book
+        LEFT JOIN category ON book.category_id = category.category_id
+        WHERE book.isbn = #{isbn}
+        LIMIT 1
+    </select>
+
+    <!--    查询所有图书    -->
     <select id="selectAllBooks" resultMap="BaseResultMap">
-        SELECT b.*, c.name as category_name
-        FROM book b
-        LEFT JOIN category c ON b.category_id = c.id
-        ORDER BY b.create_time DESC
+        SELECT book.book_id, book.title, book.author, book.isbn, book.category_id, book.publisher, book.publication_date, book.stock, book.description, book.cover, book.create_time, book.update_time, book.deleted, category.category_name
+        FROM book
+        LEFT JOIN category ON book.category_id = category.category_id
+        WHERE (book.deleted = 0 OR book.deleted IS NULL)
+        ORDER BY book.create_time DESC
     </select>
 
     <!--    新增图书    -->
-    <insert id="insertBook" parameterType="com.lms.Model.Entity.Book" useGeneratedKeys="true" keyProperty="id">
+    <insert id="insertBook" parameterType="com.lms.Model.Entity.Book" useGeneratedKeys="true" keyProperty="bookId">
         INSERT INTO book (title, author, isbn, category_id, publisher, publication_date, stock, description, cover, create_time, update_time)
         VALUES (#{title}, #{author}, #{isbn}, #{categoryId}, #{publisher}, #{publicationDate}, #{stock}, #{description}, #{cover}, #{createTime}, #{updateTime})
     </insert>
 
-        <!--    更新图书    -->
+    <!--    更新图书    -->
     <update id="updateBook" parameterType="com.lms.Model.Entity.Book">
         UPDATE book
         <set>
@@ -69,31 +123,38 @@
             <if test="cover != null">cover = #{cover},</if>
             <if test="updateTime != null">update_time = #{updateTime},</if>
         </set>
-        WHERE id = #{id}
+        WHERE book_id = #{bookId}
     </update>
 
-        <!--    删除图书    -->
+    <!--    删除图书    -->
     <delete id="deleteById">
-        DELETE FROM book WHERE id = #{id}
+        DELETE FROM book WHERE book_id = #{id}
     </delete>
 
-        <!--    查询用户收藏的图书    -->
+    <!--    安全审计#13: 软删除图书    -->
+    <update id="softDeleteById">
+        UPDATE book SET deleted = 1, update_time = NOW() WHERE book_id = #{id}
+    </update>
+
+    <!--    查询用户收藏的图书    -->
     <select id="getCollectedBooks" resultMap="BaseResultMap">
-        SELECT b.*, c.name as category_name
-        FROM book b
-        JOIN book_collection bc ON b.id = bc.book_id
-        LEFT JOIN category c ON b.category_id = c.id
+        SELECT book.book_id, book.title, book.author, book.isbn, book.category_id, book.publisher, book.publication_date, book.stock, book.description, book.cover, book.create_time, book.update_time, book.deleted, category.category_name
+        FROM book
+        JOIN book_collection bc ON book.book_id = bc.book_id
+        LEFT JOIN category ON book.category_id = category.category_id
         WHERE bc.user_id = #{userId}
+        AND (book.deleted = 0 OR book.deleted IS NULL)
         ORDER BY bc.create_time DESC
     </select>
 
-        <!--    查询库存低于阈值的图书    -->
+    <!--    查询库存低于阈值的图书    -->
     <select id="selectLowStockBooks" resultMap="BaseResultMap">
-        SELECT b.*, c.name as category_name
-        FROM book b
-        LEFT JOIN category c ON b.category_id = c.id
-        WHERE b.stock &lt; #{threshold}
-        ORDER BY b.stock ASC
+        SELECT book.book_id, book.title, book.author, book.isbn, book.category_id, book.publisher, book.publication_date, book.stock, book.description, book.cover, book.create_time, book.update_time, book.deleted, category.category_name
+        FROM book
+        LEFT JOIN category ON book.category_id = category.category_id
+        WHERE book.stock &lt; #{threshold}
+        AND (book.deleted = 0 OR book.deleted IS NULL)
+        ORDER BY book.stock ASC
     </select>
 
 </mapper>

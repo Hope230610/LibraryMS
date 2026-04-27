@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lms.Mapper.InventoryLogMapper">
+
+    <resultMap id="InventoryLogResultMap" type="com.lms.Model.Entity.InventoryLog">
+        <id column="inventory_log_id" property="inventoryLogId"/>
+        <result column="book_id" property="bookId"/>
+        <result column="type" property="type"/>
+        <result column="quantity" property="quantity"/>
+        <result column="reason" property="reason"/>
+        <result column="operator_id" property="operatorId"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.lms.Model.Entity.InventoryLog" useGeneratedKeys="true" keyProperty="inventoryLogId" keyColumn="inventory_log_id">
+        INSERT INTO inventory_log (book_id, type, quantity, reason, operator_id, create_time)
+        VALUES (#{bookId}, #{type}, #{quantity}, #{reason}, #{operatorId}, #{createTime})
+    </insert>
+
+    <select id="selectByBookId" resultMap="InventoryLogResultMap">
+        SELECT * FROM inventory_log WHERE book_id = #{bookId} ORDER BY create_time DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.lms.Mapper.BookReservationMapper">
+
+    <resultMap id="ReservationResultMap" type="com.lms.Model.Entity.BookReservation">
+        <id column="book_reservation_id" property="bookReservationId"/>
+        <result column="book_id" property="bookId"/>
+        <result column="user_id" property="userId"/>
+        <result column="reservation_date" property="reservationDate"/>
+        <result column="status" property="status"/>
+    </resultMap>
+
+    <!-- 新增一条预约记录 -->
+    <insert id="insertBookReservation" useGeneratedKeys="true" keyProperty="bookReservationId" keyColumn="book_reservation_id">
+        insert into book_reservation (book_id, user_id, reservation_date, status)
+        values (#{bookId}, #{userId}, #{reservationDate}, #{status})
+    </insert>
+
+    <!-- 根据ID查询预约记录 -->
+    <select id="getReservationById" resultMap="ReservationResultMap">
+        select * from book_reservation where book_reservation_id = #{id}
+    </select>
+
+    <!-- 查询一本书的所有预约记录 -->
+    <select id="getByBookId" resultMap="ReservationResultMap">
+        select * from book_reservation where book_id = #{bookId} order by reservation_date asc
+    </select>
+
+    <!-- 查询个人预约记录 -->
+    <select id="getByUserId" resultMap="ReservationResultMap">
+        select * from book_reservation where user_id = #{userId} order by reservation_date desc
+    </select>
+
+    <select id="getAllReservations" resultMap="ReservationResultMap">
+        select * from book_reservation order by reservation_date desc
+    </select>
+
+    <!-- 更新借阅记录 -->
+    <update id="update">
+        update book_reservation
+        <set>
+            <if test="status != null">
+                status = #{status},
+            </if>
+        </set>
+        where book_reservation_id = #{bookReservationId}
+    </update>
+
+    <delete id="deleteByUserId">
+        DELETE FROM book_reservation WHERE user_id = #{userId}
+    </delete>
+</mapper>

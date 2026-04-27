@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lms.Mapper.BorrowRecordMapper">
+    <resultMap id="BaseResultMap" type="com.lms.Model.Entity.BorrowRecord">
+        <id column="borrow_record_id" property="borrowRecordId"/>
+        <result column="user_id" property="userId"/>
+        <result column="book_id" property="bookId"/>
+        <result column="copy_id" property="copyId"/>
+        <result column="username" property="username"/>
+        <result column="book_title" property="bookTitle"/>
+        <result column="wait_hours" property="waitHours"/>
+        <result column="borrow_date" property="borrowDate"/>
+        <result column="return_date" property="returnDate"/>
+        <result column="actual_return_date" property="actualReturnDate"/>
+        <result column="status" property="status"/>
+        <result column="apply_status" property="applyStatus"/>
+        <result column="fine_amount" property="fineAmount"/>
+        <result column="renew_apply_days" property="renewApplyDays"/>
+        <result column="renew_apply_status" property="renewApplyStatus"/>
+        <result column="renew_count" property="renewCount"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <insert id="insertBorrowRecord" parameterType="com.lms.Model.Entity.BorrowRecord" useGeneratedKeys="true" keyProperty="borrowRecordId" keyColumn="borrow_record_id">
+        INSERT INTO borrow_record
+         (user_id, book_id, copy_id, borrow_date, return_date, actual_return_date, status, apply_status, fine_amount, renew_apply_days, renew_apply_status, renew_count, create_time, update_time)
+        VALUES
+         (#{userId}, #{bookId}, #{copyId}, #{borrowDate}, #{returnDate}, #{actualReturnDate}, #{status}, #{applyStatus}, #{fineAmount}, #{renewApplyDays}, #{renewApplyStatus}, #{renewCount}, #{createTime}, #{updateTime})
+    </insert>
+
+    <select id="selectBorrowRecordById" resultMap="BaseResultMap">
+        SELECT * FROM borrow_record WHERE borrow_record_id = #{id}
+    </select>
+
+    <update id="updateBorrowRecord" parameterType="com.lms.Model.Entity.BorrowRecord">
+        UPDATE borrow_record
+        <set>
+            <if test="borrowDate != null">borrow_date = #{borrowDate},</if>
+            <if test="returnDate != null">return_date = #{returnDate},</if>
+            <if test="actualReturnDate != null">actual_return_date = #{actualReturnDate},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="applyStatus != null">apply_status = #{applyStatus},</if>
+            <if test="fineAmount != null">fine_amount = #{fineAmount},</if>
+            <if test="renewApplyStatus == null and renewApplyDays != null">renew_apply_days = #{renewApplyDays},</if>
+            <if test="renewApplyStatus != null">
+                renew_apply_status = #{renewApplyStatus},
+                <choose>
+                    <when test="renewApplyStatus == 0 and renewApplyDays != null">renew_apply_days = #{renewApplyDays},</when>
+                    <otherwise>renew_apply_days = NULL,</otherwise>
+                </choose>
+            </if>
+            <if test="renewCount != null">renew_count = #{renewCount},</if>
+            <if test="copyId != null">copy_id = #{copyId},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </set>
+        WHERE borrow_record_id = #{borrowRecordId}
+    </update>
+
+    <!-- 借阅统计：按日期统计 -->
+    <select id="countBorrowByDate" resultType="java.util.Map">
+        SELECT DATE(borrow_date) as date, COUNT(*) as count
+        FROM borrow_record
+        GROUP BY DATE(borrow_date)
+        ORDER BY date DESC
+        LIMIT 30
+    </select>
+
+    <!-- 热门排行 -->
+    <select id="getPopularBooks" resultType="java.util.Map">
+        SELECT b.title, COUNT(br.book_id) as borrow_count
+        FROM borrow_record br
+        JOIN book b ON br.book_id = b.book_id
+        GROUP BY br.book_id, b.title
+        ORDER BY borrow_count DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 逾期分析 -->
+    <select id="getOverdueRecords" resultMap="BaseResultMap">
+        SELECT * FROM borrow_record
+        WHERE status = 0 AND return_date &lt; CURDATE()
+    </select>
+
+    <select id="selectBorrowRecordsByUserId" resultMap="BaseResultMap">
+        SELECT br.*, b.title AS book_title
+        FROM borrow_record br
+        LEFT JOIN book b ON br.book_id = b.book_id
+        WHERE br.user_id = #{userId}
+        ORDER BY br.create_time DESC
+    </select>
+
+    <!-- 待审核借阅申请列表 -->
+    <select id="selectPendingBorrowApplies" resultMap="BaseResultMap">
+        SELECT br.*, u.username AS username, b.title AS book_title,
+               TIMESTAMPDIFF(HOUR, br.create_time, NOW()) AS wait_hours
+        FROM borrow_record br
+        LEFT JOIN users u ON br.user_id = u.user_id
+        LEFT JOIN book b ON br.book_id = b.book_id
+        WHERE br.apply_status = 0
+        ORDER BY br.create_time DESC
+    </select>
+
+    <!-- 待审核续借申请列表 -->
+    <select id="selectPendingRenewApplies" resultMap="BaseResultMap">
+        SELECT br.*, u.username AS username, b.title AS book_title
+        FROM borrow_record br
+        LEFT JOIN users u ON br.user_id = u.user_id
+        LEFT JOIN book b ON br.book_id = b.book_id
+        WHERE br.renew_apply_status = 0
+        ORDER BY br.update_time DESC
+    </select>
+
+    <select id="findOverdueRecords" resultMap="BaseResultMap">
+        SELECT * FROM borrow_record WHERE status = 0 AND return_date &lt; #{date}
+    </select>
+
+    <select id="selectAllBorrowRecords" resultMap="BaseResultMap">
+        SELECT br.*, b.title AS book_title
+        FROM borrow_record br
+        LEFT JOIN book b ON br.book_id = b.book_id
+        ORDER BY br.create_time DESC
+    </select>
+
+    <delete id="deleteBorrowRecordsByUserId">
+        DELETE FROM borrow_record WHERE user_id = #{userId}
+    </delete>
+</mapper>

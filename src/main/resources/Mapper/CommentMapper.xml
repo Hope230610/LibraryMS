@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lms.Mapper.CommentMapper">
+
+    <resultMap id="BaseResultMap" type="com.lms.Model.Entity.Comment">
+        <id column="comment_id" property="commentId"/>
+        <result column="user_id" property="userId"/>
+        <result column="book_id" property="bookId"/>
+        <result column="content" property="content"/>
+        <result column="rating" property="rating"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <resultMap id="AdminCommentResultMap" type="com.lms.Model.Dto.AdminCommentDTO">
+        <id column="comment_id" property="commentId"/>
+        <result column="user_id" property="userId"/>
+        <result column="book_id" property="bookId"/>
+        <result column="title" property="bookTitle"/>
+        <result column="content" property="content"/>
+        <result column="rating" property="rating"/>
+        <result column="like_count" property="likeCount"/>
+        <result column="report_count" property="reportCount"/>
+        <result column="report_reason" property="reportReason"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.lms.Model.Entity.Comment" useGeneratedKeys="true" keyProperty="commentId" keyColumn="comment_id">
+        INSERT INTO comment (user_id, book_id, content, rating, like_count, status, create_time, update_time)
+        VALUES (#{userId}, #{bookId}, #{content}, #{rating}, #{likeCount}, #{status}, #{createTime}, #{updateTime})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM comment WHERE comment_id = #{commentId}
+    </delete>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM comment WHERE comment_id = #{commentId}
+    </select>
+
+    <select id="selectByBookId" resultMap="BaseResultMap">
+        SELECT * FROM comment
+        WHERE book_id = #{bookId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT * FROM comment
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT * FROM comment
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="countByUserIdAndBookId" resultType="int">
+        SELECT COUNT(1) FROM comment WHERE user_id = #{userId} AND book_id = #{bookId}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE comment SET status = #{status}, update_time = NOW()
+        WHERE comment_id = #{commentId}
+    </update>
+
+    <update id="addLikeCount">
+        UPDATE comment SET like_count = like_count + #{delta}, update_time = NOW()
+        WHERE comment_id = #{commentId}
+    </update>
+
+    <insert id="insertLike">
+        INSERT INTO comment_like (comment_id, user_id)
+        VALUES (#{commentId}, #{userId})
+    </insert>
+
+    <delete id="deleteLike">
+        DELETE FROM comment_like WHERE comment_id = #{commentId} AND user_id = #{userId}
+    </delete>
+
+    <select id="countLike" resultType="int">
+        SELECT COUNT(1) FROM comment_like WHERE comment_id = #{commentId} AND user_id = #{userId}
+    </select>
+
+    <insert id="insertReport">
+        INSERT INTO comment_report (comment_id, reporter_id, reason, status)
+        VALUES (#{commentId}, #{reporterId}, #{reason}, 'PENDING')
+    </insert>
+
+    <select id="selectAdminComments" resultMap="AdminCommentResultMap">
+        SELECT c.comment_id, c.user_id, c.book_id, b.title, c.content, c.rating, c.like_count,
+               COUNT(cr.report_id) as report_count, MAX(cr.reason) as report_reason, c.status, c.create_time
+        FROM comment c
+        LEFT JOIN book b ON c.book_id = b.book_id
+        LEFT JOIN comment_report cr ON c.comment_id = cr.comment_id
+        <if test="status != null and status != ''">
+            WHERE c.status = #{status}
+        </if>
+        GROUP BY c.comment_id, c.user_id, c.book_id, b.title, c.content, c.rating, c.like_count, c.status, c.create_time
+        ORDER BY c.create_time DESC
+    </select>
+
+    <select id="countAdminComments" resultType="int">
+        SELECT COUNT(DISTINCT c.comment_id)
+        FROM comment c
+        LEFT JOIN book b ON c.book_id = b.book_id
+        LEFT JOIN comment_report cr ON c.comment_id = cr.comment_id
+        <if test="status != null and status != ''">
+            WHERE c.status = #{status}
+        </if>
+    </select>
+
+</mapper>

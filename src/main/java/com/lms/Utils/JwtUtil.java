@@ -42,4 +42,11 @@ public class JwtUtil {
                 .getClaim("claims")
                 .asMap();
     }
+
+    /**
+     * 获取 Token 的过期时间
+     */
+    public static Date getExpiresAt(String token) {
+        return JWT.decode(token).getExpiresAt();
+    }
 }

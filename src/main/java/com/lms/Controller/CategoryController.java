@@ -2,11 +2,16 @@ package com.lms.Controller;
 
 import com.lms.Common.Result;
 import com.lms.Constant.PermissionConstants;
+import com.lms.Exception.BusinessException;
+import com.lms.Model.Dto.CategoryDTO;
 import com.lms.Model.Entity.Category;
 import com.lms.Service.CategoryService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,6 +21,8 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/categories")
+@RequiredArgsConstructor
+@Tag(name = "图书分类管理", description = "图书分类相关接口")
 public class CategoryController {
 
     @Resource
@@ -32,7 +39,9 @@ public class CategoryController {
     @Operation(summary = "增加新分类", description = "增加图书分类")
     @PostMapping("/addCategory")
     @PreAuthorize("hasRole('" + PermissionConstants.ADMIN + "')")
-    public Result<?> addCategory(@RequestBody Category category) {
+    public Result<?> addCategory(@Valid @RequestBody CategoryDTO dto) {
+        Category category = new Category();
+        category.setCategoryName(dto.getCategoryName());
         categoryService.addCategory(category);
         return Result.success("添加分类成功");
     }
@@ -40,7 +49,13 @@ public class CategoryController {
     @Operation(summary = "修改分类信息", description = "修改图书分类信息")
     @PutMapping("/modifyCategory")
     @PreAuthorize("hasRole('" + PermissionConstants.ADMIN + "')")
-    public Result<?> updateCategory(@RequestBody Category category) {
+    public Result<?> updateCategory(@Valid @RequestBody CategoryDTO dto) {
+        if (dto.getCategoryId() == null) {
+            throw new BusinessException("分类ID不能为空");
+        }
+        Category category = new Category();
+        category.setCategoryId(dto.getCategoryId());
+        category.setCategoryName(dto.getCategoryName());
         categoryService.updateCategory(category);
         return Result.success("修改分类成功");
     }

@@ -1,0 +1,59 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------------< com.LMS:Lms >-----------------------------
+[INFO] Building LibraryMS 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:4.0.1:run (default-cli) > test-compile @ Lms >>>
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ Lms ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 12 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.14.1:compile (default-compile) @ Lms ---
+[INFO] Recompiling the module because of added or removed source files.
+[INFO] Compiling 119 source files with javac [debug parameters release 17] to target\classes
+[INFO] /c:/workspace/code/lms-vue-user/LibraryMS/src/main/java/com/lms/Common/Result.java: 某些输入文件使用了未经检查或不安全的操作。
+[INFO] /c:/workspace/code/lms-vue-user/LibraryMS/src/main/java/com/lms/Common/Result.java: 有关详细信息, 请使用 -Xlint:unchecked 重新编译。
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ Lms ---
+[INFO] skip non existing resourceDirectory c:\workspace\code\lms-vue-user\LibraryMS\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ Lms ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 6 source files with javac [debug parameters release 17] to target\test-classes
+[INFO] /c:/workspace/code/lms-vue-user/LibraryMS/src/test/java/com/lms/Service/AccountServiceEmailVerifiedTest.java: c:\workspace\code\lms-vue-user\LibraryMS\src\test\java\com\lms\Service\AccountServiceEmailVerifiedTest.java使用或覆盖了已过时的 API。
+[INFO] /c:/workspace/code/lms-vue-user/LibraryMS/src/test/java/com/lms/Service/AccountServiceEmailVerifiedTest.java: 有关详细信息, 请使用 -Xlint:deprecation 重新编译。
+[INFO] 某些消息已经过简化; 请使用 -Xdiags:verbose 重新编译以获得完整输出
+[INFO] -------------------------------------------------------------
+[ERROR] COMPILATION ERROR : 
+[INFO] -------------------------------------------------------------
+[ERROR] /c:/workspace/code/lms-vue-user/LibraryMS/src/test/java/com/lms/Service/AccountServiceEmailVerifiedTest.java:[75,59] 不兼容的类型: com.lms.Model.Dto.AccountDTO无法转换为com.lms.Model.Dto.LoginDTO
+[INFO] 1 error
+[INFO] -------------------------------------------------------------
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  55.841 s
+[INFO] Finished at: 2026-03-05T16:42:24+08:00
+[INFO] ------------------------------------------------------------------------
+[WARNING] 
+[WARNING] Plugin validation issues were detected in 1 plugin(s)
+[WARNING] 
+[WARNING]  * org.apache.maven.plugins:maven-compiler-plugin:3.14.1
+[WARNING] 
+[WARNING] For more or less details, use 'maven.plugin.validation' property with one of the values (case insensitive): [BRIEF, DEFAULT, VERBOSE]
+[WARNING] 
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.14.1:testCompile (default-testCompile) on project Lms: Compilation failure
+[ERROR] /c:/workspace/code/lms-vue-user/LibraryMS/src/test/java/com/lms/Service/AccountServiceEmailVerifiedTest.java:[75,59] 不兼容的类型: com.lms.Model.Dto.AccountDTO无法转换为com.lms.Model.Dto.LoginDTO
+[ERROR] 
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException
+
+c:\workspace\code\lms-vue-user\LibraryMS>

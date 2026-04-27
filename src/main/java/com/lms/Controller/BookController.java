@@ -3,6 +3,7 @@ package com.lms.Controller;
 import com.lms.Common.Result;
 import com.lms.Constant.PermissionConstants;
 import com.lms.Model.Dto.BookDTO;
+import com.lms.Model.Dto.BookSearchDTO;
 import com.lms.Service.BookService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -11,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 // 图书模块
 @RestController
@@ -83,8 +85,52 @@ public class BookController {
     @PostMapping("/batchBook")
     @PreAuthorize("hasRole('" + PermissionConstants.ADMIN + "')")
     public Result<?> batchImportBooks(@RequestBody java.util.List<BookDTO> books) {
-        bookService.batchImportBooks(books);
-        return Result.success("批量导入成功");
+        java.util.Map<String, Object> result = bookService.batchImportBooks(books);
+        return Result.success(result);
+    }
+
+    // 批量导入图书CSV（仅管理员）
+    @Operation(summary = "批量导入图书（CSV）", description = "从CSV文件批量导入图书（仅管理员）")
+    @PostMapping(value = "/import", consumes = "multipart/form-data")
+    @PreAuthorize("hasRole('" + PermissionConstants.ADMIN + "')")
+    public Result<?> importBooksFromCsv(@RequestParam("file") MultipartFile file) {
+        java.util.Map<String, Object> result = bookService.importBooksFromCsv(file);
+        return Result.success(result);
+    }
+
+    // 查询图书副本列表
+    @Operation(summary = "查询图书副本列表", description = "查询指定图书的副本列表")
+    @GetMapping("/detailBook/{id}/copies")
+    @PreAuthorize("hasAnyRole('" + PermissionConstants.USER + "', '" + PermissionConstants.ADMIN + "')")
+    public Result<?> getBookCopies(@PathVariable("id") Long bookId) {
+        return Result.success(bookService.getBookCopies(bookId));
+    }
+
+    // 图书列表高级查询
+    @Operation(summary = "图书列表高级查询", description = "支持多条件分页查询")
+    @GetMapping("/advancedQueryBook")
+    @PreAuthorize("hasAnyRole('" + PermissionConstants.USER + "', '" + PermissionConstants.ADMIN + "')")
+    public Result<?> searchBooks(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "20") Integer size,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) String status) {
+        // 安全审计#3: 分页参数上限
+        if (size > 100) size = 100;
+        BookSearchDTO searchDto = new BookSearchDTO();
+        searchDto.setPage(page);
+        searchDto.setSize(size);
+        if (keyword != null) {
+            searchDto.setTitle(keyword);
+            searchDto.setAuthor(keyword);
+            searchDto.setIsbn(keyword);
+        }
+        if (categoryId != null) {
+            // 根据categoryId查询category名称
+            // 这里简化处理，实际应该查询CategoryMapper
+        }
+        return Result.success(bookService.searchBooks(searchDto));
     }
 
 
@@ -114,10 +160,14 @@ public class BookController {
 
 
     // 查看我的收藏
-    @Operation(summary = "展示我的收藏", description = "查询当前用户收藏的图书")
+    @Operation(summary = "展示我的收藏", description = "查询当前用户收藏的图书（支持分页）")
     @GetMapping("/collections")
     @PreAuthorize("hasAnyRole('" + PermissionConstants.USER + "', '" + PermissionConstants.ADMIN + "')")
-    public Result<?> getMyCollection() {
-        return Result.success(bookService.getMyCollection());
+    public Result<?> getMyCollection(
+            @RequestParam(defaultValue = "1") Integer page,
+            @RequestParam(defaultValue = "10") Integer size) {
+        // 安全审计#3: 分页参数上限
+        if (size > 100) size = 100;
+        return Result.success(bookService.getMyCollection(page, size));
     }
 }

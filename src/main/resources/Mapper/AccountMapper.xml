@@ -12,6 +12,7 @@
         <result column="name" property="name" jdbcType="VARCHAR"/>
         <result column="phone" property="phone" jdbcType="VARCHAR"/>
         <result column="email" property="email" jdbcType="VARCHAR"/>
+        <result column="email_verified" property="emailVerified" jdbcType="TINYINT"/>
         <result column="status" property="status" jdbcType="INTEGER"/>
         <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
         <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
@@ -19,7 +20,7 @@
 
     <!-- 定义可重用的SQL字段片段 -->
     <sql id="Base_Column_List">
-        user_id, username, password, role, name, phone, email, status, create_time, update_time
+        user_id, username, password, role, name, phone, email, email_verified, status, create_time, update_time
     </sql>
 
     <!-- 根据用户名查询用户 -->
@@ -30,6 +31,24 @@
         WHERE username = #{username}
     </select>
 
+    <!-- 根据用户名或邮箱查询用户 -->
+    <select id="findByUsernameOrEmail" resultMap="BaseResultMap" parameterType="java.lang.String">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM users
+        WHERE username = #{principal}
+           OR LOWER(email) = LOWER(#{principal})
+        LIMIT 1
+    </select>
+
+    <!-- 根据邮箱查询用户 -->
+    <select id="findByEmail" resultMap="BaseResultMap" parameterType="java.lang.String">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM users
+        WHERE LOWER(email) = LOWER(#{email})
+    </select>
+
     <!-- 检查用户名是否存在 -->
     <select id="existsByUsername" resultType="boolean" parameterType="java.lang.String">
         SELECT COUNT(1) > 0
@@ -38,7 +57,7 @@
     </select>
 
     <!-- 根据用户ID查询用户 -->
-    <select id="selectById" resultMap="BaseResultMap" parameterType="java.lang.Long">
+    <select id="getUserById" resultMap="BaseResultMap" parameterType="java.lang.Long">
         SELECT
         <include refid="Base_Column_List"/>
         FROM users
@@ -49,7 +68,7 @@
     <insert id="insertUser" parameterType="com.lms.Model.Entity.Users"
             useGeneratedKeys="true" keyProperty="userId" keyColumn="user_id">
         INSERT INTO users
-        (username, password, role, name, phone, email, status, create_time, update_time)
+        (username, password, role, name, phone, email, email_verified, status, create_time, update_time)
         VALUES
             (#{username, jdbcType=VARCHAR},
              #{password, jdbcType=VARCHAR},
@@ -57,6 +76,7 @@
              #{name, jdbcType=VARCHAR},
              #{phone, jdbcType=VARCHAR},
              #{email, jdbcType=VARCHAR},
+             #{emailVerified, jdbcType=TINYINT},
              #{status, jdbcType=INTEGER},
              #{createTime, jdbcType=TIMESTAMP},
              #{updateTime, jdbcType=TIMESTAMP})
@@ -73,6 +93,7 @@
             <if test="name != null and name != ''">name,</if>
             <if test="phone != null and phone != ''">phone,</if>
             <if test="email != null and email != ''">email,</if>
+            <if test="emailVerified != null">email_verified,</if>
             <if test="status != null">status,</if>
             <if test="createTime != null">create_time,</if>
             <if test="updateTime != null">update_time,</if>
@@ -84,6 +105,7 @@
             <if test="name != null and name != ''">#{name, jdbcType=VARCHAR},</if>
             <if test="phone != null and phone != ''">#{phone, jdbcType=VARCHAR},</if>
             <if test="email != null and email != ''">#{email, jdbcType=VARCHAR},</if>
+            <if test="emailVerified != null">#{emailVerified, jdbcType=TINYINT},</if>
             <if test="status != null">#{status, jdbcType=INTEGER},</if>
             <if test="createTime != null">#{createTime, jdbcType=TIMESTAMP},</if>
             <if test="updateTime != null">#{updateTime, jdbcType=TIMESTAMP},</if>
@@ -100,18 +122,20 @@
             <if test="name != null and name != ''">name = #{name, jdbcType=VARCHAR},</if>
             <if test="phone != null and phone != ''">phone = #{phone, jdbcType=VARCHAR},</if>
             <if test="email != null and email != ''">email = #{email, jdbcType=VARCHAR},</if>
+            <if test="emailVerified != null">email_verified = #{emailVerified, jdbcType=TINYINT},</if>
             <if test="status != null">status = #{status, jdbcType=INTEGER},</if>
             <if test="updateTime != null">update_time = #{updateTime, jdbcType=TIMESTAMP},</if>
         </set>
         WHERE user_id = #{userId, jdbcType=INTEGER}
     </update>
 
-    <!-- 根据用户ID删除用户 -->
-    <delete id="deleteById" parameterType="java.lang.Long">
-        DELETE FROM users
-        WHERE user_id = #{id, jdbcType=INTEGER}
-    </delete>
+    <update id="updateEmailVerified">
+        UPDATE users
+        SET email_verified = #{emailVerified}
+        WHERE user_id = #{userId}
+    </update>
 
+    <!-- 根据用户ID删除用户 -->
     <!-- 查询所有用户 -->
     <select id="selectAll" resultMap="BaseResultMap">
         SELECT
@@ -141,5 +165,21 @@
     <delete id="deleteUserById">
         DELETE FROM users WHERE user_id = #{userId}
     </delete>
+
+    <!-- 根据条件查询用户列表 -->
+    <select id="selectUsers" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM users
+        <where>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (username LIKE concat('%', #{keyword}, '%') OR name LIKE concat('%', #{keyword}, '%') OR phone LIKE concat('%', #{keyword}, '%') OR email LIKE concat('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
 
 </mapper>

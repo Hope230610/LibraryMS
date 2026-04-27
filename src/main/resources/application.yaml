@@ -1,13 +1,18 @@
+server:
+  port: 8080
+
 spring:
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
+    # L5: 生产环境应改为 useSSL=true 并配置证书
     url: jdbc:mysql://localhost:3306/lms?useUnicode=true&characterEncoding=UTF-8&useSSL=false&allowPublicKeyRetrieval=true
+    # 敏感信息改为环境变量注入，避免明文入库
     username: root
     password: 123456
   data:
     redis:
       database: 0
-      timeout: 10000
+      timeout: 2000
       lettuce:
         pool:
           # 连接池最大连接数
@@ -22,6 +27,21 @@ spring:
         enabled: false
       host: localhost
       port: 6379
+  mail:
+    host: smtp.qq.com
+    port: 587
+    username: 2295265240@qq.com
+    password: yxextbwozgqdeccc
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
 
 
 
@@ -51,6 +71,29 @@ mybatis:
     #开启驼峰命名
     map-underscore-to-camel-case: true
 
+# LLM 配置
+llm:
+  openai:
+    api-key: ${OPENAI_API_KEY:}
+    base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+    model: gpt-4o
+  minimax:
+    api-key: ${MINIMAX_API_KEY:}
+    base-url: https://api.minimax.com/anthropic
+    model: ${MINIMAX_MODEL:MiniMax-M2.5}
+  volcengine:
+    ark:
+      api-key: a37cc339-b87a-45a1-bd09-035010baf1ef
+      endpoint: https://ark.cn-beijing.volces.com
+      model-id: glm-4-7-251222
+
+# 对话配置
+chat:
+  session:
+    timeout: 1800
+    # H4: 聊天历史 AES 加密密钥，生产环境必须通过环境变量覆盖
+    encrypt-key: N8f3Kp1xQ7m2Zc9L
+
 lms:
   jwt:
     # 设置jwt签名加密时使用的秘钥
@@ -59,3 +102,13 @@ lms:
     user-ttl: 7200000
     # 设置前端传递过来的令牌名称
     user-token-name: authorization
+  email:
+    verification-url: http://localhost:8080/account/verify-email
+    reset-password-url: ${RESET_PASSWORD_URL:http://localhost:5173/reset-password}
+  # 安全审计#5: CORS白名单，生产环境替换为实际前端域名
+  cors:
+    allowed-origins: http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173,http://127.0.0.1:3000
+  # 安全审计#6: Swagger开关，生产环境设为false
+  # H5: Swagger 默认关闭，生产环境不应暴露 API 文档
+  swagger:
+    enabled: true

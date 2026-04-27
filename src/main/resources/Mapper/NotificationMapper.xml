@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.lms.Mapper.NotificationMapper">
+
+    <resultMap id="BaseResultMap" type="com.lms.Model.Entity.Notification">
+        <id column="notification_id" property="notificationId"/>
+        <result column="sender_id" property="senderId"/>
+        <result column="receiver_id" property="receiverId"/>
+        <result column="receiver_type" property="receiverType"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="status" property="status"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.lms.Model.Entity.Notification" useGeneratedKeys="true" keyProperty="notificationId" keyColumn="notification_id">
+        INSERT INTO notification (sender_id, receiver_id, receiver_type, title, content, status, create_time, update_time)
+        VALUES (#{senderId}, #{receiverId}, #{receiverType}, #{title}, #{content}, #{status}, #{createTime}, #{updateTime})
+    </insert>
+
+    <insert id="batchInsert">
+        INSERT INTO notification (sender_id, receiver_id, receiver_type, title, content, status, create_time, update_time)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.senderId}, #{item.receiverId}, #{item.receiverType}, #{item.title}, #{item.content}, #{item.status}, #{item.createTime}, #{item.updateTime})
+        </foreach>
+    </insert>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM notification WHERE notification_id = #{notificationId}
+    </select>
+
+    <select id="selectByReceiverId" resultMap="BaseResultMap">
+        SELECT * FROM notification
+        WHERE receiver_id = #{receiverId}
+        ORDER BY create_time DESC
+    </select>
+
+    <update id="markAsRead">
+        UPDATE notification SET status = 'READ', update_time = NOW()
+        WHERE notification_id = #{notificationId} AND receiver_id = #{receiverId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM notification WHERE notification_id = #{notificationId} AND receiver_id = #{receiverId}
+    </delete>
+
+    <delete id="deleteAnyById">
+        DELETE FROM notification WHERE notification_id = #{notificationId}
+    </delete>
+
+    <select id="countUnread" resultType="long">
+        SELECT COUNT(1) FROM notification WHERE receiver_id = #{receiverId} AND status = 'UNREAD'
+    </select>
+
+</mapper>

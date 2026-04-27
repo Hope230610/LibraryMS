@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS fine (
+  fine_id BIGINT AUTO_INCREMENT PRIMARY KEY COMMENT '罚款ID',
+  user_id BIGINT NOT NULL COMMENT '用户ID',
+  borrow_record_id BIGINT COMMENT '借阅记录ID',
+  amount DECIMAL(10, 2) NOT NULL COMMENT '罚款金额',
+  reason VARCHAR(255) COMMENT '罚款原因',
+  status VARCHAR(50) DEFAULT '未支付' COMMENT '罚款状态',
+  creation_date DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建日期',
+  payment_date DATETIME COMMENT '支付日期'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='罚款表';

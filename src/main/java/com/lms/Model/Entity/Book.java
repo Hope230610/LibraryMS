@@ -42,9 +42,20 @@ public class Book implements Serializable {
 
     private String cover;
 
+    private Integer totalCopies;
+
+    private Integer availableCopies;
+
+    private Integer borrowedCopies;
+
+    private Integer reservationQueueLength;
+
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
 
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updateTime;
+
+    // 安全审计#13: 软删除标记，0=正常，1=已删除
+    private Integer deleted;
 }
